@@ -1,0 +1,19 @@
+[Unit]
+Description=P102-100 PCIe Gen2 keeper, preserves trained x4/x16 width (p102_gen2d)
+Documentation=file:///usr/local/sbin/p102-gen2d.py
+After=local-fs.target systemd-udev-settle.service nvidia-persistenced.service p102-x16-boot.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -u /usr/local/sbin/p102-gen2d.py --interval-ms 20 --start-delay 10
+Restart=always
+RestartSec=3
+RestartPreventExitStatus=3
+KillSignal=SIGTERM
+TimeoutStopSec=10
+SyslogIdentifier=p102-gen2d
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

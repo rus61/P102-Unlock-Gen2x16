@@ -1,0 +1,18 @@
+[Unit]
+Description=P102-100 automatic physical x16 bring-up for reworked cards (51:00.0, 8a:00.0)
+After=local-fs.target systemd-udev-settle.service systemd-modules-load.service
+Before=nvidia-persistenced.service lactd.service netdata.service p102-gen2d.service display-manager.service graphical.target
+ConditionPathExists=/usr/local/sbin/p102-x16-boot.py
+ConditionPathExists=/usr/local/sbin/p102_width_try.py
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -u /usr/local/sbin/p102-x16-boot.py
+RemainAfterExit=yes
+TimeoutStartSec=150
+SyslogIdentifier=p102-x16-boot
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
