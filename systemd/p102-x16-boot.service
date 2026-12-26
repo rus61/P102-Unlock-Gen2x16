@@ -1,12 +1,17 @@
 [Unit]
-Description=P102-100 automatic physical x16 bring-up for reworked cards (51:00.0, 8a:00.0)
-After=local-fs.target systemd-udev-settle.service systemd-modules-load.service
-Before=nvidia-persistenced.service lactd.service netdata.service p102-gen2d.service display-manager.service graphical.target
+Description=P102-100 automatic physical x16 bring-up after keeper warm normalization
+# Keeper MUST start first, normalize the cards to warm Gen2 x4, and only then
+# should the x16 trainer take over. The 20 s pre-delay covers keeper's 10 s
+# startup safety delay plus its attach/settling time.
+After=local-fs.target systemd-udev-settle.service systemd-modules-load.service p102-gen2d.service
+Wants=p102-gen2d.service
+Before=display-manager.service graphical.target
 ConditionPathExists=/usr/local/sbin/p102-x16-boot.py
 ConditionPathExists=/usr/local/sbin/p102_width_try.py
 
 [Service]
 Type=oneshot
+ExecStartPre=/usr/bin/sleep 20
 ExecStart=/usr/bin/python3 -u /usr/local/sbin/p102-x16-boot.py
 RemainAfterExit=yes
 TimeoutStartSec=150

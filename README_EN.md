@@ -89,7 +89,7 @@ sudo python3 /usr/local/sbin/p102-x16-boot.py
 # Then perform the reboot validation in section 9.
 ```
 
-Do not run `systemctl start p102-x16-boot.service` manually while keeper/monitors are already active: the unit is ordered as a boot stage, and synchronously restarting services from inside an active ordered unit can deadlock. For an immediate test run the Python script directly; it stops and restores active services itself.
+For an immediate test run `sudo python3 /usr/local/sbin/p102-x16-boot.py`: the script stops and restores active keeper/monitors itself. The normal boot stage now runs **after** the keeper: keeper first brings the cards to warm Gen2 x4, then the service waits 20s and performs cold-width training; details in section 9.
 
 ## 5. Stage 1. Read-only discovery
 
@@ -209,7 +209,7 @@ The P102-100/GP102 model agrees with open Nouveau code, which exposes `0x8C040` 
 
 ## 9. Stage 5. Automatic x16 at boot
 
-`p102-x16-boot.service` is a oneshot, `enabled`, `WantedBy=multi-user.target`: after local-fs/udev/modules, but **Before** `nvidia-persistenced`, `lactd`, `netdata`, `p102-gen2d`, `display-manager`, `graphical.target`.
+`p102-x16-boot.service` is a oneshot, `enabled`, `WantedBy=multi-user.target`, `After=p102-gen2d.service`, `Wants=p102-gen2d.service`, `Before=display-manager.service graphical.target`. Keeper starts first and, during its normal 10s startup delay, brings all cards into the **warm Gen2 x4** state. The boot service then waits `ExecStartPre=/usr/bin/sleep 20` seconds and begins x16 training. The script stops active keeper/monitors, works from the warm configuration, and restores the services. This ordering matters: an early attempt on the raw firmware/driver state (`root LNKCTL2 TLS=4`, `GPU PL_RATE=0x00030036`) was unreliable after warm resets; after warm normalization by the keeper both cards train reliably on the first attempt. Do not replace this with a manual “Before=… monitors” ordering without revalidation on your hardware.
 
 For every pair from the JSON config the script:
 

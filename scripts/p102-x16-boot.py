@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Boot-time x16 bring-up for the two reworked P102-100 cards.
 
-Runs as a systemd oneshot BEFORE display-manager / p102-gen2d / monitoring.
+Runs as a systemd oneshot AFTER p102-gen2d has started and normalized the
+cards to warm Gen2 x4 (the service waits 20 s first), and before display-manager.
+It stops the active keeper/monitors itself, performs the cold-width operation,
+then restores them. This warm-normalized starting state is the one used in
+the successful manual recovery; early-boot raw TLS=4/PL_RATE=3 state was not
+reliable across warm reboots.
 For each configured (BDF, upstream root port):
   1. wait until nvidia is bound;
   2. snapshot current config/BAR words;
